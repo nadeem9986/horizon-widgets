@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Horizon</string>
+    <string name="widget_desc">Vanta Black live RAM, Storage, Battery &amp; CPU Core Monitor</string>
+    <string name="salah_widget_desc">Fajr, Zohr, Asr, Maghrib &amp; Isha timings with live Sun &amp; Moon tracker</string>
+</resources>

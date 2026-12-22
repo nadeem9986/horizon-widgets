@@ -1,0 +1,7 @@
+NothingWidget/obj/
+NothingWidget/gen/
+NothingWidget/dex/
+*.apk
+*.idsig
+*.keystore
+compiled_res.zip
