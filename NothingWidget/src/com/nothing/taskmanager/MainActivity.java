@@ -71,10 +71,18 @@ public class MainActivity extends Activity {
     }
 
     private void refreshWidgets() {
-        // Opening the app must always bring any placed widget up to date.
-        NothingWidgetProvider.refreshAll(this);
-        SalahWidgetProvider.refreshAll(this, false);
-        SalahAlarmReceiver.scheduleNextAlarms(this);
+        // Opening the app must always bring any placed widget up to date. This runs off the
+        // main thread because the prayer widget resolves a city name through Geocoder, which
+        // can block on a slow network and must not stall the first frame of the app.
+        final android.content.Context app = getApplicationContext();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                NothingWidgetProvider.refreshAll(app);
+                SalahWidgetProvider.refreshAll(app, false);
+                SalahAlarmReceiver.scheduleNextAlarms(app);
+            }
+        }, "horizon-widget-refresh").start();
     }
 
     private void requestNeededPermissions() {
