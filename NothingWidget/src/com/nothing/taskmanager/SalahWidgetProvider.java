@@ -71,6 +71,10 @@ public class SalahWidgetProvider extends AppWidgetProvider {
             }
             ed.apply();
             refreshAll(context, false);
+        } else if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
+            // The app was updated in place: redraw now and re-arm the prayer alarms.
+            refreshAll(context, false);
+            SalahAlarmReceiver.scheduleNextAlarms(context);
         } else if (ACTION_SALAH_REFRESH.equals(action)
                 || Intent.ACTION_TIME_CHANGED.equals(action)
                 || Intent.ACTION_TIMEZONE_CHANGED.equals(action)
@@ -90,6 +94,13 @@ public class SalahWidgetProvider extends AppWidgetProvider {
         for (int id : ids) {
             updateWidget(context, mgr, id, userTap);
         }
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager appWidgetManager,
+                                          int appWidgetId, android.os.Bundle newOptions) {
+        // A resize changes the available space: re-render instead of waiting for the next tick.
+        updateWidget(context, appWidgetManager, appWidgetId, false);
     }
 
     public static double[] resolveCoords(Context context) {
