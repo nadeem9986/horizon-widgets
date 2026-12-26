@@ -149,13 +149,33 @@ public class NothingWidgetProvider extends AppWidgetProvider {
     @Override
     public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
-        if (ACTION_REFRESH.equals(intent.getAction())) {
+        String action = intent.getAction();
+        if (ACTION_REFRESH.equals(action)) {
             AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
             ComponentName thisWidget = new ComponentName(context, NothingWidgetProvider.class);
             int[] appWidgetIds = appWidgetManager.getAppWidgetIds(thisWidget);
             for (int id : appWidgetIds) {
                 updateAppWidget(context, appWidgetManager, id, true);
             }
+        } else if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
+            // The app was updated in place: redraw every placed widget immediately.
+            refreshAll(context);
+        }
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager appWidgetManager,
+                                          int appWidgetId, android.os.Bundle newOptions) {
+        // A resize changes the available space: re-render instead of waiting for the next tick.
+        updateAppWidget(context, appWidgetManager, appWidgetId, false);
+    }
+
+    public static void refreshAll(Context context) {
+        AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
+        int[] appWidgetIds = appWidgetManager.getAppWidgetIds(
+                new ComponentName(context, NothingWidgetProvider.class));
+        for (int id : appWidgetIds) {
+            updateAppWidget(context, appWidgetManager, id, false);
         }
     }
 
