@@ -64,6 +64,19 @@ public class MainActivity extends Activity {
         setContentView(root);
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshWidgets();
+    }
+
+    private void refreshWidgets() {
+        // Opening the app must always bring any placed widget up to date.
+        NothingWidgetProvider.refreshAll(this);
+        SalahWidgetProvider.refreshAll(this, false);
+        SalahAlarmReceiver.scheduleNextAlarms(this);
+    }
+
     private void requestNeededPermissions() {
         List<String> req = new ArrayList<>();
         if (checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
